@@ -39,7 +39,9 @@ Dann per SSH auf der NAS des Kinos:
 curl -fsSL https://raw.githubusercontent.com/cineup/tms/main/install-agent.sh | sudo sh
 ```
 
-Das Skript fragt Adresse des TMS, Token und die Freigaben mit DCPs (werden nur lesend eingebunden).
+Das Skript fragt Adresse des TMS, Token und die Freigaben mit DCPs (werden nur lesend eingebunden). USB-Platten an der
+NAS brauchen keine Einbindung: im TMS als Gerät "USB-Platte an der NAS" anlegen, Import und Export laufen über den
+FTP-Server der NAS.
 
 ## Updates
 
