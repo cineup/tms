@@ -5,7 +5,8 @@
 #   curl -fsSL https://raw.githubusercontent.com/cineup/tms/main/install-agent.sh | sudo sh
 #
 # Vorher im TMS das Kino anlegen und unter Konfiguration > Netz und Agent ein Agent-Token erzeugen.
-# Ohne Rückfragen (Werte aus der Umgebung): CINEUP_YES=1, dazu AGENT_DIR, TMS_ADDRESS, AGENT_TOKEN, AGENT_SHARES.
+# Ohne Rückfragen (Werte aus der Umgebung): CINEUP_YES=1, dazu AGENT_DIR, TMS_ADDRESS, AGENT_TOKEN, AGENT_SHARES
+# sowie für den Eingang von anderen Kinos AGENT_INBOX (Freigabe/Ordner) und AGENT_INBOX_USER.
 set -eu
 umask 022  # Updater-Skript läuft als root: nie für andere schreibbar anlegen
 PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH
@@ -78,11 +79,36 @@ for s in $SHARES; do
 "
 done
 
+# Eingang für DCPs anderer Kinos (Kino zu Kino): einziger Ordner mit Schreibrecht. Später geht es mit agent-inbox.sh
+INBOX=${AGENT_INBOX-}
+if [ -z "${AGENT_INBOX+x}" ] && [ -n "$SHARES" ]; then
+  INBOX=$(ask "Eingang für DCPs anderer Kinos (Freigabe/Ordner, z. B. content/iroh, leer = keiner)" "")
+fi
+if [ -n "$INBOX" ]; then
+  INBOX=${INBOX#/volume1}; INBOX=${INBOX#/}; INBOX=${INBOX%/}
+  case "$INBOX" in
+    *..*|*//*|*[!A-Za-z0-9\ ._/-]*) fail "Eingang: nur Buchstaben, Ziffern, Leerzeichen, Punkt, - und _" ;;
+    ?*/?*) ;;
+    *) fail "Eingang: bitte einen Ordner in einer Freigabe angeben, z. B. content/iroh" ;;
+  esac
+  case " $SHARES " in *" ${INBOX%%/*} "*) ;; *) fail "Eingang: ${INBOX%%/*} ist keine der angegebenen Freigaben" ;; esac
+  INBOX_USER=${AGENT_INBOX_USER:-$(ask "FTP-Benutzer für das TMS auf dieser NAS (bekommt den Ordner)" "")}
+  id "$INBOX_USER" >/dev/null 2>&1 || fail "Eingang: Benutzer '$INBOX_USER' gibt es auf dieser NAS nicht"
+  volumes="$volumes      - /volume1/$INBOX:/nas/$INBOX
+"
+fi
+
 say ""
 say "== Ordner $DIR"
 mkdir -p "$DIR/state"
 chmod 755 "$DIR"
 chmod 700 "$DIR/state"
+if [ -n "$INBOX" ]; then
+  # Muss vor dem Start da sein, sonst startet Docker den Agent nicht
+  mkdir -p "/volume1/$INBOX"
+  chown "$INBOX_USER:$(id -gn "$INBOX_USER")" "/volume1/$INBOX"
+  chmod 755 "/volume1/$INBOX"
+fi
 fetch "$RAW/updater.sh" "$DIR/updater.sh"
 chmod 644 "$DIR/updater.sh"
 umask 077
@@ -161,4 +187,5 @@ else
   say "Agent läuft, aber noch nicht mit dem TMS verbunden. Protokoll: docker logs tms-agent"
   say "Häufig: VPN fehlt, Adresse falsch oder Token schon ersetzt."
 fi
+if [ -n "$INBOX" ]; then say "Eingang: im TMS bei der NAS den Ordner /$INBOX anlegen, \"Eingang von anderen Kinos\" einschalten."; fi
 say "Ordner: $DIR (state/ nie löschen: Schlüssel des Agents, sonst Zugangsdaten der Geräte neu eingeben)"

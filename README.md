@@ -43,6 +43,16 @@ Das Skript fragt Adresse des TMS, Token und die Freigaben mit DCPs (werden nur l
 NAS brauchen keine Einbindung: im TMS als Gerät "USB-Platte an der NAS" anlegen, Import und Export laufen über den
 FTP-Server der NAS.
 
+Soll das Kino DCPs aus anderen Kinos empfangen (Kino zu Kino, Pro), fragt das Skript auch nach einem Eingang, z. B.
+`content/iroh`. Das ist der einzige Ordner, in den der Agent schreiben darf. Bei einem schon eingerichteten Agent
+nachträglich, nicht während einer Vorstellung (der Agent startet kurz neu):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/cineup/tms/main/agent-inbox.sh | sudo sh
+```
+
+Den Ordner danach nicht löschen oder umbenennen, sonst startet der Agent nicht mehr.
+
 ## Updates
 
 Nur aus der Oberfläche, nie automatisch:
