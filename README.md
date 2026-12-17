@@ -72,3 +72,12 @@ neu und entfernt alte Images.
 
 Copyright cineup. Alle Rechte vorbehalten. Die Images dürfen nur mit gültiger Lizenz von cineup betrieben werden.
 Die Skripte in diesem Repository dürfen zur Installation und zum Betrieb des cineup TMS genutzt werden.
+
+Die Images enthalten freie Software unter eigenen Lizenzen, für sie gelten deren Bedingungen. Übersicht und Texte stehen
+im TMS unter System > Hilfe > Lizenzen und im Agent-Image in `/usr/share/doc/cineup-tms/licenses.txt`. FFmpeg, SoX (beide
+GPL) und MediaInfo stammen unverändert aus Debian: Lizenztexte in `/usr/share/doc/<Paket>/copyright`, Quellen zur
+jeweiligen Version unter https://snapshot.debian.org. Die Versionen im Image zeigt:
+
+```sh
+docker run --rm --entrypoint dpkg-query ghcr.io/cineup/tms-agent:stable -W
+```
